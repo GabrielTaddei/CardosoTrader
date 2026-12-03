@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma Cardoso Trader</title>
+<link rel="icon" href="icone.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: protótipo fiel da plataforma white-label, só com o que o tenant troca
+   IDEA a própria plataforma Avalon, tema escuro fixo, cor de destaque = ouro Cardoso
+   PICTURE o painel com banner, cotação ao vivo e cards
+   COLOUR fundo #0B0B0C, superfícies #141416, ouro #B48D46 como único acento
+   TYPE Sora (fonte fixa da plataforma)
+   LAYOUT desktop: sidebar + conteúdo; celular: tab bar inferior + folha "Mais" */
+:root{color-scheme:dark;--bg:#0B0B0C;--s1:#131315;--s2:#1A1A1D;--s3:#222226;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#F4F2EE;--mute:#9A9AA2;--dim:#6C6C74;--acc:#B48D46;--acc2:#D4B57A;--accT:rgba(180,141,70,.14);--accB:rgba(180,141,70,.38);--up:#22C55E;--down:#EF4444}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr);min-height:100%}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.top .logo{height:30px;width:auto}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--s1);font-weight:600;font-size:13px;white-space:nowrap}
+.pill.acc{background:var(--accT);border-color:var(--accB);color:var(--acc2)}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--accT);border:1px solid var(--accB);color:var(--acc2);font-weight:700;font-size:12px}
+.side{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+.nav{display:flex;width:100%;text-align:left;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#D6D6DA;font-size:13.5px;border:1px solid transparent}
+.nav:hover{background:var(--s1)}
+.nav.on{background:var(--accT);border-color:var(--accB);color:var(--ink);font-weight:600}
+.nav svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.nav.on svg{color:var(--acc2)}
+.grp{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--acc);padding:14px 12px 6px}
+.grp.x{color:#8C7A52}
+.hl{background:linear-gradient(90deg,var(--accT),rgba(180,141,70,.04));border-color:rgba(180,141,70,.22);margin:3px 0;font-weight:600}
+.side .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.ver{font-size:11px;color:var(--dim);padding:4px 12px}
+main{padding:24px max(24px,env(safe-area-inset-right,0px)) 48px 24px;max-width:1280px;width:100%}
+h1{font-size:26px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 20px}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--acc2);text-transform:uppercase}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:13.5px;border:1px solid var(--line2);background:transparent;width:100%}
+.btn:hover{background:var(--s2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#16120A}
+.btn.pri:hover{background:var(--acc2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hero{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
+.hero img{width:100%;height:auto}
+.cover{width:100%;height:100%;object-fit:cover}
+.dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.feat .im{height:176px;overflow:hidden}
+.feat .bd{padding:18px 20px 20px}
+.feat h3{margin:0 0 4px;font-size:16px}
+.feat p{margin:0 0 16px;color:var(--mute);font-size:13px}
+.quote{padding:18px 20px;display:flex;flex-direction:column}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-left:6px;box-shadow:0 0 0 4px rgba(34,197,94,.15)}
+.chart{flex:1;min-height:220px;position:relative;margin-top:8px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.sel{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:9px;background:var(--s2);font-weight:600;font-size:12.5px}
+.btc{width:20px;height:20px;border-radius:50%;background:#F7931A;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.tile .im{height:150px;overflow:hidden}
+.tile .bd{padding:16px 18px 18px}
+.tile h3{margin:0 0 4px;font-size:15px}
+.tile p{margin:0 0 14px;color:var(--mute);font-size:12.5px;min-height:38px}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center}
+.course{display:block;position:relative;height:200px;margin-bottom:16px}
+.course img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.course .ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,12,.95) 0%,rgba(11,11,12,.7) 50%,rgba(11,11,12,.2));padding:28px;display:flex;flex-direction:column;justify-content:flex-end}
+.course h3{margin:4px 0 2px;font-size:19px}
+.course p{margin:0 0 14px;color:var(--mute)}
+.bar{height:5px;border-radius:5px;background:var(--s3);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);font-size:12px;font-weight:600;background:rgba(0,0,0,.35)}
+.chip.acc{border-color:var(--accB);color:var(--acc2)}
+.cbanner{position:relative;height:250px;margin-bottom:24px}
+.cbanner img{width:100%;height:100%;object-fit:cover}
+.cbanner .ov{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.92),rgba(11,11,12,.1) 70%);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.mod .im{height:200px;overflow:hidden;background:#050505}
+.mod .bd{padding:16px 18px 18px}
+.mod h3{margin:4px 0 2px;font-size:15px}
+.mod p{margin:0 0 14px;color:var(--mute);font-size:12.5px}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.video{aspect-ratio:16/9;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.video{background:#000}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vshield{position:absolute;top:0;right:0;width:72px;height:64px;z-index:2;background:transparent}
+.video img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:68px;height:68px;border-radius:50%;background:rgba(180,141,70,.92);display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.cls{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--s1);margin-bottom:8px;width:100%;text-align:left}
+.cls.on{border-color:var(--accB);background:var(--accT);box-shadow:inset 3px 0 0 var(--acc)}
+.cls .n{font-size:11px;color:var(--mute);width:20px;font-weight:700}
+.cls.on .n{color:var(--acc2)}
+.cls img{width:72px;height:42px;object-fit:cover;border-radius:6px;flex:none}
+.cls .t{flex:1;font-size:12.5px;font-weight:600;line-height:1.3}
+.ring{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none}
+.ring.ok{background:var(--acc);border-color:var(--acc)}
+.about{padding:18px 20px;margin-top:16px}
+.about a{color:var(--acc2);text-decoration:underline}
+.lives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lv .im{height:176px;overflow:hidden}
+.lv .bd{padding:14px 18px}
+.lv h3{margin:0 0 2px;font-size:14px;font-weight:600}
+.lv span{color:var(--mute);font-size:12px}
+.collect{display:flex;align-items:center;gap:18px;padding:20px;margin-bottom:20px;background:linear-gradient(110deg,rgba(180,141,70,.18),rgba(180,141,70,.03) 60%),var(--s1);border-color:var(--accB)}
+.collect .stack{display:flex;flex:none}
+.collect .stack img{width:56px;height:74px;object-fit:cover;border-radius:6px;border:1px solid var(--line2);margin-left:-18px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.collect .stack img:first-child{margin-left:0}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.book{padding:12px}
+.book .im{aspect-ratio:3/4;border-radius:10px;overflow:hidden;margin-bottom:12px;background:#000}
+.book h3{font-size:13px;margin:4px 0 8px;line-height:1.3}
+.tag{font-size:10.5px;font-weight:700;color:var(--mute);border:1px solid var(--line2);border-radius:6px;padding:2px 6px}
+.strat{padding:18px 20px}
+.strat h3{margin:4px 0 14px;font-size:15px}
+.strat .row .btn{height:38px}
+.ph{padding:22px 24px;margin-bottom:16px;background:radial-gradient(120% 140% at 0% 0%,rgba(180,141,70,.16),transparent 55%),var(--s1)}
+.ph .ic{width:48px;height:48px;border-radius:12px;background:var(--accT);border:1px solid var(--accB);display:grid;place-items:center;color:var(--acc2);flex:none}
+.ph h1{font-size:24px}
+.ph p{margin:4px 0 0;color:var(--mute)}
+.tabs{display:flex;gap:8px;margin-top:18px}
+.post{max-width:620px;margin:0 auto 16px;padding:16px}
+.post .who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.post .who b{font-size:13.5px}
+.post .who span{display:block;color:var(--mute);font-size:11.5px}
+.post .acts{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;color:var(--mute);font-size:12.5px}
+.post .acts button{display:flex;gap:6px;align-items:center}
+.post .acts .liked{color:var(--acc2)}
+.drop{border:1.5px dashed var(--line2);border-radius:14px;min-height:280px;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(60% 60% at 50% 45%,rgba(180,141,70,.08),transparent)}
+.drop .bot{width:64px;height:64px;margin:0 auto 14px;border-radius:16px;background:var(--accT);border:1px solid var(--accB);display:grid;place-items:center;color:var(--acc2)}
+.fmt{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.steps li{display:flex;gap:10px;margin-bottom:12px;color:#D6D6DA;font-size:13px}
+.steps{list-style:none;margin:0;padding:0}
+.steps i{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--acc2);background:var(--accT);border:1px solid var(--accB)}
+.tip{padding:12px 14px;border-radius:12px;background:var(--accT);border:1px solid var(--accB);font-size:12.5px;color:#E7DCC6}
+.diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.diag div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+.diag b{display:block;font-size:15px}
+.diag span{font-size:12px;color:var(--mute)}
+.lv1 b{color:#F87171}.lv2 b{color:#FACC15}.lv3 b{color:var(--acc2)}
+.q{padding:22px}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line2);border-radius:12px;margin-top:10px;background:var(--s2)}
+.opt:hover{border-color:var(--accB)}
+.opt.ok{border-color:var(--up);background:rgba(34,197,94,.1)}
+.opt.no{border-color:var(--down);background:rgba(239,68,68,.1)}
+.qbar{height:4px;background:var(--s3);border-radius:4px;margin:14px 0 18px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--acc)}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;height:46px;border-radius:10px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);font:inherit;font-size:16px;padding:0 14px}
+.field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accT)}
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.login .l{padding:28px max(24px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+.login form{max-width:340px;width:100%;margin:auto}
+.login .r{position:relative;overflow:hidden;border-left:1px solid var(--line);background:#070707}
+.login .r img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.login .r .ov{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg),transparent 30%)}
+.lk{color:var(--acc2);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:16px}
+.mbox{width:min(420px,100%);background:var(--s1);border:1px solid var(--line2);border-radius:18px;overflow:hidden}
+.mhead{display:flex;gap:12px;align-items:center;padding:18px;border-bottom:1px solid var(--line);background:linear-gradient(110deg,rgba(180,141,70,.14),transparent 70%)}
+.mhead .ic{width:40px;height:40px;border-radius:10px;background:var(--accT);border:1px solid var(--accB);display:grid;place-items:center;color:var(--acc2)}
+.mhead b{display:block;font-size:16px}
+.mhead .x{margin-left:auto;color:var(--mute);font-size:20px;width:32px;height:32px}
+.mbody{padding:16px 18px 18px}
+.lnk{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--s2)}
+.lnk .s{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--s3);font-weight:800;font-size:12px}
+.lnk b{display:block;font-size:13px}
+.lnk span{font-size:11.5px;color:var(--mute)}
+.code{font-size:26px;font-weight:800;letter-spacing:.12em;text-align:center;padding:18px;border:1.5px dashed var(--accB);border-radius:12px;color:var(--acc2);margin:6px 0 14px}
+.tabbar{display:none}
+.reader{position:fixed;inset:0;z-index:60;background:#070708;display:flex;flex-direction:column}
+.rbar{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
+.rpages{flex:1;overflow:auto;padding:20px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.rp{width:min(100%,760px);background:#141416;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.rp.wide{width:min(100%,1100px)}
+.rload{color:var(--mute);padding:60px 0;text-align:center}
+button.card.book{font:inherit;color:inherit;cursor:pointer;padding:12px}
+button.card.book:hover{border-color:var(--accB)}
+a.btn{text-decoration:none}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.sheet .in{width:100%;max-height:86vh;overflow:auto;background:var(--s1);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--s3);margin:2px auto 12px}
+.note{position:fixed;right:16px;bottom:16px;z-index:30;background:rgba(19,19,21,.92);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:11.5px;color:var(--mute);max-width:280px;backdrop-filter:blur(8px)}
+.note b{color:var(--acc2)}
+.note button{float:right;margin:-4px -4px 0 8px;color:var(--mute);font-size:16px;line-height:1}
+@media(max-width:1000px){.player{grid-template-columns:minmax(0,1fr)}.cards3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.top .hide-m{display:none}
+main{padding:16px max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px))}
+.dash,.grid2,.lives{grid-template-columns:minmax(0,1fr)}
+.cards3,.grid3{grid-template-columns:minmax(0,1fr)}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--s1);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mute);font-weight:600}
+.tabbar button.on{color:var(--acc2)}
+.tabbar svg{width:20px;height:20px}
+.login{grid-template-columns:minmax(0,1fr)}
+.login .r{display:none}
+.diag{grid-template-columns:minmax(0,1fr)}
+.note{left:16px;right:16px;bottom:84px;max-width:none}
+.course{height:180px}
+.acts-col{min-width:0!important;width:100%}
+}
+</style>
+
+<div id="root"></div>
+
+<script src="data.js"></script>
+<script>
+{
+const D=window.DATA;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/>',
+strat:'<path d="M7 3v18M17 3v18"/><rect x="4" y="7" width="6" height="7" rx="1"/><rect x="14" y="10" width="6" height="6" rx="1"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.5 5.4"/>',
+bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/>',
+thermo:'<path d="M12 3l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 15.2 7 18l1.2-5.6L4 8.6 9.6 8z"/>',
+gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+help:'<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.5 2c-.4.1-.5.4-.5.8M12 14.5h.01"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>',
+more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',
+arrow:'<path d="M15 5l-7 7 7 7"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+dl:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
+const ic=(k,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const NAV=[['painel','Painel','home'],['treinamentos','Treinamentos','cap'],['lives','Lives','play'],['ebooks','E-books','book'],['estrategias','Estratégias','strat']];
+const HL=[['comunidade','Comunidade','users'],['mestre','Mestre dos Candles IA','bot'],['termometro','Termômetro','thermo']];
+const CARD_TXT=[['Formação de Trading','Aprenda a operar no mercado financeiro desde o básico ao avançado. Ao concluir o treinamento, você recebe seu certificado.','treinamentos'],['Gravações das Lives','Assista a todas as Lives do Cardoso Trader','lives'],['Cadastre-se na Corretora','Receba 10k para treinar.','#corretora'],['E-Books','Conceitos essenciais, gerenciamento de risco e psicologia do trading.','ebooks'],['Acesse o Canal do Telegram Oficial','Live todos os dias às 19:00','#links'],['Acesse a Planilha de Gerenciamento','Melhore o seu gerenciamento de risco','#planilha'],['Estratégias','Tenha os melhores Scripts para facilitar suas operações!','estrategias']];
+
+const POSTS=[['JT','josieli teixeira','há 1d','primeiro torneio vencido',0,'r68'],['JT','josieli teixeira','há 1d','fiquei em segundo lugar no torneio',3,null],['G','Gilson','há 2d','Torneio Avalon, me diverti muito. Minha meta era ficar entre os 30, terminei em 7º. Agora esfriar a cabeça e voltar ao gerenciamento da conta real.',2,null],['MO','MARIANA F OLIVEIRA','20 de nov.','Seis acertos hoje, obrigada pelos ensinamentos, professor!',5,null]];
+const QUIZ=[['Qual indicador mede a força relativa de um movimento numa escala de 0 a 100?',['MACD','RSI (IFR)','Média móvel simples','Bandas de Bollinger'],1],['Um candle de corpo grande e pavios curtos indica…',['Indecisão do mercado','Força do lado que fechou o candle','Baixa liquidez','Reversão certa'],1],['Na retração de Fibonacci, o nível mais observado como zona de correção é…',['23,6%','61,8%','100%','161,8%'],1]];
+let state={liked:{},cls:0,done:{},q:null};
+const go=h=>{location.hash=h};
+const shell=(cur,body)=>`
+<div class="app">
+ <header class="top"><a href="#painel"><img class="logo" src="logo.svg" alt="Cardoso Trader"></a><div class="sp"></div>
+  <button class="pill acc hide-m" data-m="deposito">${ic('wallet',16)} Depositar</button>
+  <button class="pill"><span style="width:18px;height:12px;border-radius:2px;background:linear-gradient(90deg,#046A38 40%,#DA291C 40%)"></span> Português</button>
+  <a class="avatar" href="#perfil">GT</a></header>
+ <aside class="side">
+  ${NAV.map(([k,l,i])=>`<a class="nav ${cur===k?'on':''}" href="#${k}">${ic(i)}${l}</a>`).join('')}
+  <div class="grp">DESTAQUES</div>
+  ${HL.map(([k,l,i])=>`<a class="nav hl ${cur===k?'on':''}" href="#${k}">${ic(i)}${l}</a>`).join('')}
+  <div class="grp x">EXTRAS</div>
+  <button class="nav hl" data-m="cupom">${ic('gift')}CUPOM: CARDOSO100</button>
+  <button class="nav hl" data-m="links">${ic('link')}Links Gerais</button>
+  <div class="foot"><button class="nav" data-m="links">${ic('help')}Suporte</button><a class="nav" href="#login">${ic('out')}Sair</a><span class="ver">Cardoso Trader 2026 · v1.2.4</span></div>
+ </aside>
+ <main>${body}</main>
+ <nav class="tabbar">${[['painel','Painel','home'],['treinamentos','Treinos','cap'],['termometro','Termômetro','thermo']].map(([k,l,i])=>`<button class="${cur===k?'on':''}" onclick="location.hash='${k}'">${ic(i)}${l}</button>`).join('')}<button data-m="mais">${ic('more')}Mais</button></nav>
+</div>`;
+const pageHead=(i,eb,t,p,extra='')=>`<div class="card ph"><div class="between"><div class="row" style="align-items:flex-start;gap:14px"><div class="ic">${ic(i,22)}</div><div><div class="eyebrow">${eb}</div><h1>${t}</h1><p>${p}</p></div></div>${extra}</div></div>`;
+const V={};
+V.painel=()=>`
+<div class="hero"><img src="${D.carousel[0].img}" alt="${esc(D.carousel[0].name)}"></div>
+<div class="dash">
+ <div class="card feat"><div class="im"><img class="cover" src="${D.cards[0].img}" alt=""></div><div class="bd"><h3>Formação de Trading</h3><p>${CARD_TXT[0][1]}</p><a class="btn" href="#treinamentos">Acessar</a></div></div>
+ <div class="card quote"><div class="qhead"><div><div class="eyebrow">Dados em tempo real</div><h2 style="margin:2px 0 0">Cotação de mercado<span class="live"></span></h2></div><span class="sel"><span class="btc">₿</span>Bitcoin ⌄</span></div><div class="chart" id="chart"></div></div>
+</div>
+<div class="cards3">${D.cards.slice(1).map((c,k)=>{const t=CARD_TXT[k+1];const href=t[2].startsWith('#')?'':`href="#${t[2]}"`;const m=t[2].startsWith('#')?`data-m="${t[2].slice(1)}"`:'';return `<div class="card tile"><div class="im"><img class="cover" src="${c.img}" alt=""></div><div class="bd"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p><a class="btn" ${href} ${m}>Acessar</a></div></div>`}).join('')}</div>`;
+V.treinamentos=()=>`<div class="between" style="margin-bottom:18px"><h1>Treinamentos</h1><button class="pill acc" data-m="cert">${ic('award',16)} Certificados</button></div>
+${D.courses.map((c,k)=>{const tot=c.modules.reduce((a,m)=>a+m.classes.length,0);return `<a class="card course" href="#curso-${k}"><img src="${c.img}" alt=""><div class="ov"><div class="eyebrow">Treinamento</div><h3>${esc(c.name)}</h3><p>${k?'Domine o Forex e transforme seu mindset de trader.':'A formação completa, do básico ao avançado.'}</p><div class="bar"><i style="width:${k?0:8}%"></i></div></div></a>`}).join('')}`;
+V.curso=k=>{const c=D.courses[k];const tot=c.modules.reduce((a,m)=>a+m.classes.length,0);return `<div class="row" style="margin-bottom:18px"><a class="back" href="#treinamentos">${ic('arrow')}</a><b style="font-size:15px;color:var(--mute)">Treinamentos</b></div>
+<div class="card cbanner"><img src="${c.img}" alt=""><div class="ov"><h1>${esc(c.name)}</h1><div class="chips"><span class="chip">${c.modules.length} módulos</span><span class="chip">${tot} aulas</span><span class="chip acc">${k?0:8}% concluído</span></div></div></div>
+<h2>Módulos do treinamento</h2><div class="grid2">${c.modules.map((m,j)=>`<a class="card mod" href="#aula-${k}-${j}"><div class="im"><img class="cover" src="${m.img}" alt=""></div><div class="bd"><div class="eyebrow">Módulo ${j+1}</div><h3>${esc(m.name)}</h3><p>${m.classes.length} aulas</p><div class="bar"><i style="width:${k===0&&j===0?40:0}%"></i></div></div></a>`).join('')}</div>`};
+V.aula=(k,j)=>{const m=D.courses[k].modules[j];const i=Math.min(state.cls,m.classes.length-1);const c=m.classes[i];const nd=m.classes.filter((_,x)=>state.done[`${k}-${j}-${x}`]).length;return `<div class="row" style="margin-bottom:18px"><a class="back" href="#curso-${k}">${ic('arrow')}</a><b style="font-size:15px"><span style="color:var(--acc2)">Módulo ${j+1}</span> · ${esc(m.name.replace(/^M[óo]dulo\s*\d+\s*[-–:]\s*/i,''))}</b></div>
+<div class="player"><div><div class="video">${c.video?`<iframe src="https://drive.google.com/file/d/${c.video}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="${c.name}"></iframe><div class="vshield" aria-hidden="true"></div>`:`<img src="${c.img}" alt=""><div class="play"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="#16120A"><path d="M8 5v14l11-7z"/></svg></span></div>`}</div>
+<div class="between" style="margin-top:16px;align-items:flex-start"><div><div class="eyebrow">Aula ${i+1}/${m.classes.length}</div><h1 style="font-size:22px">${esc(c.name)}</h1></div><div class="acts-col" style="display:flex;flex-direction:column;gap:8px;min-width:220px"><div class="row"><button class="btn" style="width:44px;padding:0" data-cls="${i-1}" ${i?'':'disabled'}>‹</button><button class="btn" data-cls="${i+1}" ${i<m.classes.length-1?'':'disabled'}>Próxima aula ›</button></div><button class="btn ${state.done[`${k}-${j}-${i}`]?'pri':''}" style="border-color:var(--accB);color:${state.done[`${k}-${j}-${i}`]?'#16120A':'var(--acc2)'}" data-done="${k}-${j}-${i}">${state.done[`${k}-${j}-${i}`]?'✓ Concluída':'Marcar como concluído'}</button></div></div>
+<div class="card about"><div class="eyebrow">Sobre esta aula</div><p style="margin:10px 0 6px">Clique para criar sua conta na corretora:</p><a href="#corretora" data-m="corretora">avalonbroker.com/areademembros</a></div></div>
+<div><div class="card" style="padding:14px;margin-bottom:10px"><div class="row"><div class="avatar" style="border-radius:10px">${ic('play',16)}</div><div><b>Aulas do módulo</b><div style="font-size:12px;color:var(--mute)">${nd}/${m.classes.length} concluídas</div></div></div></div>
+${m.classes.map((x,n)=>`<button class="cls ${n===i?'on':''}" data-cls="${n}"><span class="n">${String(n+1).padStart(2,'0')}</span><img src="${x.img}" alt=""><span class="t">${esc(x.name)}</span><span class="ring ${state.done[`${k}-${j}-${n}`]?'ok':''}"></span></button>`).join('')}</div></div>`};
+const collect=()=>`<a class="card collect" href="#especiais"><div class="stack">${D.specials.slice(0,3).map(s=>`<img src="${s.img}" alt="">`).join('')}</div><div style="flex:1"><div class="eyebrow">Coleção exclusiva</div><b style="font-size:16px">E-books Lives Especiais</b><div style="color:var(--mute);font-size:12.5px">Materiais selecionados para acelerar sua evolução como trader.</div></div><span class="pill acc">Explorar coleção</span></a>`;
+V.lives=()=>`<div class="between" style="margin-bottom:16px"><h1>Lives</h1><span class="pill">${ic('clock',16)} Filtrar por data</span></div>${collect()}<div class="lives">${D.lives.map(l=>`<div class="card lv"><div class="im"><img class="cover" src="${l.img}" alt=""></div><div class="bd"><h3>${esc(l.name)}</h3><span>${l.date}</span></div></div>`).join('')}</div>`;
+const books=(arr,key)=>`<div class="books">${arr.map((b,n)=>`<button class="card book" data-book="${key}-${n}" style="text-align:left"><div class="im"><img class="cover" src="${b.img}" alt=""></div><span class="tag">E-BOOK</span><h3>${esc(b.name)}</h3><span class="tag">PDF · Ler agora</span></button>`).join('')}</div>`;
+V.ebooks=()=>`<h1>E-books</h1><p class="sub">Material de estudo para sua evolução.</p>${collect()}${books(D.ebooks,'ebooks')}`;
+V.especiais=()=>`<div class="row" style="margin-bottom:16px"><a class="back" href="#ebooks">${ic('arrow')}</a><div><div class="eyebrow">Coleção exclusiva</div><h1>E-books Lives Especiais</h1></div></div>${books(D.specials,'specials')}`;
+V.estrategias=()=>`<h1>Estratégias</h1><p class="sub">Estratégias de trading para sua evolução · ${D.strats.length} estratégias</p><div class="grid3">${D.strats.map((s,n)=>`<div class="card strat"><div class="eyebrow">Estratégia</div><h3>${esc(s.name)}</h3><div class="row"><button class="btn pri" data-dl="${s.file}" data-name="${esc(s.dl)}">${ic('dl',16)} Baixar</button><button class="btn" data-strat="${n}">Ver detalhes</button></div></div>`).join('')}</div>`;
+V.comunidade=()=>pageHead('users','Comunidade','Comunidade','Conecte-se com traders, compartilhe operações e troque experiências.',`<button class="btn pri" style="width:auto">${ic('plus',16)} Novo Post</button>`).replace('</div></div>',`</div></div><div class="tabs"><span class="pill acc">Todos os Posts</span><span class="pill">Meus Posts</span></div>`)+POSTS.map((p,n)=>`<div class="card post"><div class="who"><div class="avatar">${p[0]}</div><div><b>${esc(p[1])}</b><span>${p[2]} · editado</span></div></div><div>${esc(p[3])}</div>${p[5]?`<img src="img/${p[5]}.jpg" alt="" style="border-radius:10px;margin-top:10px">`:''}<div class="acts"><button data-like="${n}" class="${state.liked[n]?'liked':''}">${ic('heart',16)} ${p[4]+(state.liked[n]?1:0)||''} Curtir</button><button>${ic('msg',16)} Comentar</button></div></div>`).join('');
+V.mestre=()=>pageHead('bot','Cardoso Trader · IA','Mestre dos Candles IA','Envie o print do gráfico e a IA sugere a decisão para o próximo candle.')+`<div class="player"><div><label class="drop"><input type="file" accept="image/*" hidden id="up"><div><div class="bot">${ic('bot',30)}</div><b style="font-size:16px" id="upt">Mostre seu gráfico para a IA</b><div style="color:var(--mute);font-size:12.5px;margin-top:4px">Cole (Ctrl+V), arraste ou selecione o print de 5 min. A IA cuida da leitura técnica.</div><div class="fmt"><span class="tag">PNG</span><span class="tag">JPG</span><span class="tag">WEBP</span><span class="tag">ATÉ 8MB</span></div></div></label><button class="btn pri" style="margin-top:14px" id="an">Analisar gráfico</button><div id="res"></div></div>
+<div class="card" style="padding:18px"><b style="display:block;margin-bottom:14px">Antes de enviar</b><ol class="steps"><li><i>1</i>Carregue o print do ativo no tempo gráfico de 5 minutos</li><li><i>2</i>Use uma janela de tempo que permita a IA verificar a tendência</li><li><i>3</i>Deixe as médias de 9 e 21 visíveis no gráfico</li><li><i>4</i>Só opere na abertura do próximo candle</li></ol><div class="tip"><b>Dica:</b> prints nítidos e com as médias bem visíveis geram análises mais precisas.</div></div></div>`;
+V.termometro=()=>{const q=state.q;if(q){if(q.i>=QUIZ.length){const sc=q.ok;return pageHead('thermo','Resultado','Termômetro do Trader',`Você acertou ${sc} de ${QUIZ.length} nesta demonstração.`)+`<div class="card q"><div class="eyebrow">Diagnóstico</div><h2 style="margin-top:6px">${sc===QUIZ.length?'Trader com excelente conhecimento':sc?'Em evolução':'Conhecimento básico'}</h2><p class="sub">Questões erradas voltam em quizzes futuros. No quiz real são 15 questões.</p><button class="btn pri" data-quiz="reset">Voltar</button></div>`}const Q=QUIZ[q.i];return `<div class="card q"><div class="between"><div class="eyebrow">Questão ${q.i+1} de ${QUIZ.length}</div><span style="color:var(--mute);font-size:12px">${q.ok} acertos</span></div><div class="qbar"><i style="width:${q.i/QUIZ.length*100}%"></i></div><h2>${esc(Q[0])}</h2>${Q[1].map((o,n)=>`<button class="opt ${q.a!=null?(n===Q[2]?'ok':n===q.a?'no':''):''}" data-ans="${n}" ${q.a!=null?'disabled':''}>${esc(o)}</button>`).join('')}${q.a!=null?`<button class="btn pri" style="margin-top:16px" data-quiz="next">Próxima</button>`:''}</div>`}
+return pageHead('thermo','Descubra seu nível de conhecimento','Termômetro do Trader','Responda 15 questões e descubra seu nível de conhecimento em trading.')+`<div class="card" style="padding:18px;margin-bottom:16px"><b style="display:block;margin-bottom:12px">Como funciona</b><ol class="steps"><li><i>1</i>15 questões sorteadas aleatoriamente</li><li><i>2</i>Questões acertadas não se repetem nos próximos quizzes</li><li><i>3</i>Questões erradas voltam em quizzes futuros. Reforce sua base!</li></ol></div><div class="eyebrow" style="color:var(--mute)">Diagnósticos</div><div class="diag"><div class="lv1"><b>0 a 5</b><span>Conhecimento básico</span></div><div class="lv2"><b>6 a 10</b><span>Em evolução</span></div><div class="lv3"><b>11 a 15</b><span>Trader com excelente conhecimento</span></div></div><button class="btn pri" data-quiz="start">${ic('bolt',16)} Começar Quiz</button><button class="btn" style="margin-top:10px">${ic('clock',16)} Ver Histórico</button>`};
+V.perfil=()=>`<h1>Perfil</h1><p class="sub">Gerencie seus dados e segurança</p><div class="grid2"><div class="card" style="padding:22px"><div class="row" style="margin-bottom:18px"><div class="avatar" style="width:64px;height:64px;font-size:18px">GT</div><div><b>gabriel taddei</b><div style="color:var(--mute);font-size:12.5px">Clique para enviar uma foto</div></div></div><b style="display:block;margin-bottom:12px">Informações pessoais</b><label class="field"><span>Nome</span><input id="pn" value="gabriel taddei"></label><label class="field"><span>E-mail</span><input id="pe" value="aluno@exemplo.com"></label><label class="field"><span>Telefone celular</span><input id="pt" value="+55 "></label></div><div class="card" style="padding:22px"><b style="display:block;margin-bottom:12px">Segurança</b><label class="field"><span>Senha</span><input id="ps" type="password"></label><label class="field"><span>Confirmação de senha</span><input id="pc" type="password"></label><div class="row" style="margin-top:8px"><button class="btn">Cancelar</button><button class="btn pri">Salvar alterações</button></div></div></div>`;
+const login=()=>`<div class="login"><div class="l"><span class="pill" style="align-self:flex-start"><span style="width:18px;height:12px;border-radius:2px;background:linear-gradient(90deg,#046A38 40%,#DA291C 40%)"></span> Português ⌄</span><form id="lf"><img src="logo.svg" alt="Cardoso Trader" style="height:40px;margin-bottom:36px"><h1>Bem-vindo</h1><p class="sub">Insira os dados abaixo para poder logar.</p><label class="field"><span>Email</span><input id="le" type="email" value="aluno@exemplo.com"></label><label class="field"><span>Senha</span><input id="ls" type="password" value="demonstracao"></label><p style="margin:0 0 16px;font-size:13px">Esqueceu sua senha?</p><button class="btn pri">Entrar</button><p style="text-align:center;margin-top:16px;font-size:13px">Não tem conta? <span class="lk">Cadastre-se.</span></p></form><span class="ver" style="padding:0">© Cardoso Trader 2026 (v1.2.4)</span></div><div class="r"><img src="img/r3.jpg" alt="" style="object-position:12% center"><div class="ov"></div></div></div>`;
+const MODALS={
+links:()=>['link','Links Gerais','Links Gerais',[['TG','#229ED9','Acesse o Telegram','Telegram'],['WA','#25D366','Acesse a Comunidade do WhatsApp','WhatsApp'],['YT','#FF0033','Acesse o canal no Youtube','YouTube'],['IG','#E1306C','Siga nosso Insta','Instagram'],['TT','#fff','Acesse o TikTok','TikTok'],['?','var(--acc2)','Assessor no WhatsApp','Suporte']].map(([s,c,t,u])=>`<div class="lnk"><span class="s" style="color:${c}">${s}</span><div><b>${t}</b><span>${u}</span></div></div>`).join('')],
+cupom:()=>['gift','Extras','Cupom de bônus',`<p style="margin:0 0 6px;color:var(--mute)">Use o código no depósito para receber o bônus.</p><div class="code">CARDOSO100</div><button class="btn pri" id="cp">Copiar código</button>`],
+deposito:()=>['wallet','Corretora','Depositar ou sacar',`<p style="margin:0 0 14px;color:var(--mute)">Na plataforma real estes botões levam o aluno à área de depósito e saque da corretora parceira, com o ID de afiliado do Cardoso Trader.</p><div class="row"><button class="btn pri">Depositar</button><button class="btn">Sacar</button></div>`],
+corretora:()=>['wallet','Corretora','Cadastre-se na Corretora',`<p style="margin:0 0 14px;color:var(--mute)">Leva ao cadastro na corretora parceira com o link de afiliado do Cardoso Trader. Receba 10k para treinar.</p><button class="btn pri">Criar minha conta</button>`],
+planilha:()=>['strat','Ferramenta','Planilha de Gerenciamento',`<p style="margin:0 0 14px;color:var(--mute)">Abre uma cópia da planilha de gerenciamento de risco no Google Planilhas. A versão Cardoso Trader está na lista de materiais.</p><button class="btn pri">Fazer uma cópia</button>`],
+cert:()=>['award','Treinamentos','Certificados',`<p style="margin:0 0 14px;color:var(--mute)">Conclua todas as aulas de um treinamento para liberar o certificado em PDF.</p><div class="lnk"><span class="s" style="color:var(--acc2)">${ic('award',16)}</span><div><b>Curso Cardoso Trader</b><span>8% concluído</span></div></div>`]};
+function modal(k){const host=document.createElement('div');if(k==='mais'){host.className='sheet';host.innerHTML=`<div class="in"><div class="grab"></div><div class="lnk" style="margin-bottom:12px"><div class="avatar">GT</div><div><b>gabriel taddei</b><span>aluno@exemplo.com</span></div></div><div class="row" style="margin-bottom:10px"><button class="btn pri" data-m="deposito">${ic('wallet',16)} Depositar</button><button class="btn" data-m="deposito" style="width:auto">Sacar</button></div>${NAV.slice(2).map(([k2,l,i])=>`<a class="nav" href="#${k2}">${ic(i)}${l}</a>`).join('')}<div class="grp">DESTAQUES</div>${HL.map(([k2,l,i])=>`<a class="nav hl" href="#${k2}">${ic(i)}${l}</a>`).join('')}<div class="grp x">EXTRAS</div><button class="nav hl" style="width:100%" data-m="cupom">${ic('gift')}CUPOM: CARDOSO100</button><button class="nav hl" style="width:100%" data-m="links">${ic('link')}Links Gerais</button><a class="nav" href="#perfil">${ic('user')}Perfil</a><a class="nav" href="#login" style="color:#F87171">${ic('out')}Sair</a></div>`}else{const [i,eb,t,b]=MODALS[k]();host.className='modal';host.innerHTML=`<div class="mbox"><div class="mhead"><div class="ic">${ic(i,20)}</div><div><div class="eyebrow">${eb}</div><b>${t}</b></div><button class="x" aria-label="Fechar">×</button></div><div class="mbody">${b}</div></div>`}
+host.addEventListener('click',e=>{if(e.target===host||e.target.closest('.x')||e.target.closest('a'))host.remove();const m=e.target.closest('[data-m]');if(m){host.remove();modal(m.dataset.m)}if(e.target.id==='cp'){try{navigator.clipboard.writeText('CARDOSO100')}catch(_){}e.target.textContent='Código copiado'}});document.body.appendChild(host)}
+function chart(){const s=document.getElementById('chart');if(!s)return;let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;let p=59150;const cs=[];for(let n=0;n<34;n++){const o=p,c=o+(r()-.5)*170,h=Math.max(o,c)+r()*60,l=Math.min(o,c)-r()*60;cs.push([o,h,l,c]);p=c}
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const R=64,B=22;const hi=Math.max(...cs.map(c=>c[1])),lo=Math.min(...cs.map(c=>c[2]));const y=v=>8+(hi-v)/(hi-lo)*(H-B-16);const bw=(W-R)/cs.length;let g='';for(let t=0;t<5;t++){const v=lo+(hi-lo)*t/4;g+=`<line x1="0" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${W-R+8}" y="${y(v)+4}" fill="#8a8a92" font-size="11">${v.toFixed(2)}</text>`}
+const cd=cs.map((c,n)=>{const x=n*bw+bw/2,up=c[3]>=c[0],col=up?'#22C55E':'#EF4444';return `<line x1="${x}" x2="${x}" y1="${y(c[1])}" y2="${y(c[2])}" stroke="${col}"/><rect x="${x-bw*.32}" y="${y(Math.max(c[0],c[3]))}" width="${bw*.64}" height="${Math.max(1.5,Math.abs(y(c[0])-y(c[3])))}" fill="${col}"/>`}).join('');const last=cs[cs.length-1][3];
+const tm=['19:30','20:00','20:30','21:00','21:25'].map((t,n)=>`<text x="${(W-R)*n/4+(n===0?10:n===4?-30:-14)}" y="${H-4}" fill="#8a8a92" font-size="11">${t}</text>`).join('');
+s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}${cd}<line x1="0" x2="${W-R}" y1="${y(last)}" y2="${y(last)}" stroke="#22C55E" stroke-dasharray="3 3"/><rect x="${W-R+2}" y="${y(last)-9}" width="${R-4}" height="18" rx="3" fill="#22C55E"/><text x="${W-R+7}" y="${y(last)+4}" fill="#04210F" font-size="11" font-weight="700">${last.toFixed(2)}</text>${tm}</svg>`};
+const ro=new ResizeObserver(draw);ro.observe(s);clearInterval(window._t);window._t=setInterval(()=>{if(!document.getElementById('chart'))return clearInterval(window._t);const c=cs[cs.length-1];c[3]+=(r()-.5)*40;c[1]=Math.max(c[1],c[3]);c[2]=Math.min(c[2],c[3]);draw()},1200)}
+function render(){const h=(location.hash||'#login').slice(1);const root=document.getElementById('root');let html,cur=h.split('-')[0];
+if(h==='login'){html=login()}else if(cur==='curso'){html=shell('treinamentos',V.curso(+h.split('-')[1]||0))}else if(cur==='aula'){const [,k,j]=h.split('-');html=shell('treinamentos',V.aula(+k||0,+j||0))}else if(V[cur]){html=shell(cur==='especiais'?'ebooks':cur,V[cur]())}else{html=shell('painel',V.painel());cur='painel'}
+root.innerHTML=html;{const n=document.getElementById('note');if(n)n.hidden=h==='login'&&innerWidth<820;}window.scrollTo(0,0);chart();
+const lf=document.getElementById('lf');if(lf)lf.addEventListener('submit',e=>{e.preventDefault();go('painel')});
+const up=document.getElementById('up');if(up)up.addEventListener('change',()=>{if(up.files[0])document.getElementById('upt').textContent=up.files[0].name});
+const an=document.getElementById('an');if(an)an.addEventListener('click',()=>{document.getElementById('res').innerHTML=`<div class="card" style="padding:16px;margin-top:14px;border-color:var(--accB)"><div class="eyebrow">Exemplo de resposta</div><b style="font-size:16px;display:block;margin:6px 0">Sugestão: COMPRA no próximo candle</b><span style="color:var(--mute);font-size:12.5px">Tendência de alta com MM9 acima da MM21 e rejeição no suporte. Na plataforma real a análise é feita pela IA a partir do print enviado.</span></div>`})}
+const mdh=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(/\n{2,}/).map(bl=>/^(\s*[-\d])/.test(bl)?'<ul style="padding-left:18px;margin:8px 0">'+bl.split('\n').map(l=>'<li style="margin:6px 0">'+l.replace(/^\s*(-|\d+\.)\s*/,'')+'</li>').join('')+'</ul>':'<p style="margin:8px 0">'+bl.replace(/\n/g,'<br>')+'</p>').join('');
+function details(n){const st=D.strats[n];const h=document.createElement('div');h.className='modal';h.innerHTML=`<div class="mbox" style="width:min(640px,100%)"><div class="mhead"><div class="ic">${ic('strat',20)}</div><div><div class="eyebrow">Estratégia</div><b>${esc(st.name)}</b></div><button class="x" aria-label="Fechar">×</button></div><div class="mbody" style="max-height:65vh;overflow:auto;font-size:13.5px;line-height:1.6;color:#D6D6DA">${mdh(st.desc)}<button class="btn pri" style="margin-top:14px" data-dl="${st.file}" data-name="${esc(st.dl)}">${ic('dl',16)} Baixar script</button></div></div>`;h.addEventListener('click',e=>{if(e.target===h||e.target.closest('.x'))h.remove()});document.body.appendChild(h)}
+let pdfjsP=null;const pdfjs=()=>pdfjsP||(pdfjsP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(window.pdfjsLib)};sc.onerror=rej;document.head.appendChild(sc)}));
+async function reader(key){const [k,n]=key.split('-');const b=D[k][+n];const h=document.createElement('div');h.className='reader';
+h.innerHTML=`<div class="rbar"><button class="back" aria-label="Fechar">${ic('arrow')}</button><div style="flex:1;min-width:0"><div class="eyebrow">E-book</div><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.name)}</b></div><span class="rpg" style="color:var(--mute);font-size:12px"></span><button class="pill acc" data-dl="${b.pdf}" data-name="Cardoso Trader - ${esc(b.name)}.pdf">${ic('dl',16)} <span class="hide-m">Baixar PDF</span></button></div><div class="rpages"><div class="rload">Carregando e-book…</div></div>`;
+document.body.appendChild(h);document.body.style.overflow='hidden';h.querySelector('.back').onclick=()=>{h.remove();document.body.style.overflow=''};
+try{const lib=await pdfjs();const doc=await lib.getDocument(b.pdf).promise;const box=h.querySelector('.rpages');box.innerHTML='';h.querySelector('.rpg').textContent=doc.numPages+' páginas';
+ const first=await doc.getPage(1);const vp1=first.getViewport({scale:1});
+ const io=new IntersectionObserver(es=>es.forEach(async en=>{if(!en.isIntersecting)return;const c=en.target;io.unobserve(c);const pg=await doc.getPage(+c.dataset.p);const w=c.clientWidth;const sc=w/pg.getViewport({scale:1}).width*Math.min(2,devicePixelRatio||1);const vp=pg.getViewport({scale:sc});c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;c.classList.add('ok')}),{root:box,rootMargin:'800px'});
+ for(let i=1;i<=doc.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.style.aspectRatio=vp1.width+'/'+vp1.height;c.className='rp'+(vp1.width>vp1.height?' wide':'');box.appendChild(c);io.observe(c)}
+}catch(err){h.querySelector('.rpages').innerHTML=`<div class="rload">Não foi possível abrir aqui. <button class="lk" data-dl="${b.pdf}" data-name="Cardoso Trader - ${esc(b.name)}.pdf">Baixar o PDF</button></div>`}}
+let dlNS;const dlReady=(async()=>{try{dlNS=await window.claude?.use?.('downloads')}catch(_){dlNS=null}})();
+function toast(t){const d=document.createElement('div');d.className='note';d.style.cssText='left:50%;right:auto;transform:translateX(-50%);bottom:24px;z-index:80';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+async function dl(btn){const url=btn.dataset.dl,name=btn.dataset.name;const old=btn.innerHTML;btn.disabled=true;
+ try{await dlReady;const blob=await (await fetch(url)).blob();
+  if(dlNS){await dlNS.save({filename:name,data:blob})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ }catch(err){if(err&&err.code&&err.code!=='declined')toast('Download indisponível nesta visualização.')}finally{btn.disabled=false;btn.innerHTML=old}}
+document.addEventListener('click',e=>{const dd=e.target.closest('[data-dl]');if(dd){e.preventDefault();dl(dd);return}const bk=e.target.closest('[data-book]');if(bk){reader(bk.dataset.book);return}const sd=e.target.closest('[data-strat]');if(sd){details(+sd.dataset.strat);return}const m=e.target.closest('[data-m]');if(m&&!m.closest('.modal,.sheet')){e.preventDefault();modal(m.dataset.m);return}
+const c=e.target.closest('[data-cls]');if(c&&!c.disabled){state.cls=+c.dataset.cls;render();return}
+const d=e.target.closest('[data-done]');if(d){state.done[d.dataset.done]=!state.done[d.dataset.done];render();return}
+const l=e.target.closest('[data-like]');if(l){state.liked[l.dataset.like]=!state.liked[l.dataset.like];const y=scrollY;render();scrollTo(0,y);return}
+const q=e.target.closest('[data-quiz]');if(q){const a=q.dataset.quiz;state.q=a==='start'?{i:0,ok:0,a:null}:a==='next'?{...state.q,i:state.q.i+1,a:null}:null;render();return}
+const an=e.target.closest('[data-ans]');if(an&&state.q&&state.q.a==null){const n=+an.dataset.ans;state.q.a=n;if(n===QUIZ[state.q.i][2])state.q.ok++;render()}});
+addEventListener('hashchange',()=>{document.querySelectorAll('.reader,.modal').forEach(x=>x.remove());document.body.style.overflow='';if(!/^#aula/.test(location.hash))state.cls=0;else state.cls=0;render()});
+render();
+}
+</script>
+
+</html>

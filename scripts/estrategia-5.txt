@@ -1,0 +1,87 @@
+instrument{
+    name    = "RSI + MM50 - Sinais (Filtro Anti-Repetição)",
+    icon    = 'indicators:RSI',
+    overlay = true
+}
+
+
+----------------------------------------------------
+-- INPUTS
+----------------------------------------------------
+input_group{
+    "Parâmetros",
+    periodoMM  = input{ default = 50, type = input.integer },
+    periodoRSI = input{ default = 14, type = input.integer }
+}
+
+
+input_group{
+    "Cores",
+    corMM50   = input{ default = "blue",   type = input.color },
+    corCompra = input{ default = "green",  type = input.color },
+    corVenda  = input{ default = "red",    type = input.color },
+    largura   = input{ default = 2,        type = input.line_width }
+}
+
+
+----------------------------------------------------
+-- VARIÁVEL PERSISTENTE
+----------------------------------------------------
+ultimo = ultimo or 0   -- 1 compra / -1 venda / 0 nenhum
+
+
+----------------------------------------------------
+-- CÁLCULOS
+----------------------------------------------------
+mm50      = sma(close, periodoMM)
+rsi_val   = rsi(close, periodoRSI)
+rsi_prev  = rsi_val[1]
+
+
+plot(mm50, "MM50", corMM50, largura)
+
+
+----------------------------------------------------
+-- CONDIÇÕES DE COMPRA E VENDA (SEM CONDITIONAL)
+----------------------------------------------------
+cruzaCompra = (rsi_val < 30) and (close < mm50) and (rsi_val > rsi_prev)
+cruzaVenda  = (rsi_val > 70) and (close > mm50) and (rsi_val < rsi_prev)
+
+
+----------------------------------------------------
+-- FILTRO: NÃO REPETIR SINAL
+----------------------------------------------------
+sinalCompra = cruzaCompra and ultimo ~= 1
+sinalVenda  = cruzaVenda  and ultimo ~= -1
+
+
+----------------------------------------------------
+-- EXECUTA COMPRA
+----------------------------------------------------
+if sinalCompra then
+    plot_shape(
+        1,
+        "BUY",
+        shape_style.triangleup,
+        shape_size.huge,
+        corCompra,
+        shape_location.belowbar
+    )
+    ultimo = 1
+end
+
+
+----------------------------------------------------
+-- EXECUTA VENDA
+----------------------------------------------------
+if sinalVenda then
+    plot_shape(
+        1,
+        "SELL",
+        shape_style.triangledown,
+        shape_size.huge,
+        corVenda,
+        shape_location.abovebar
+    )
+    ultimo = -1
+end

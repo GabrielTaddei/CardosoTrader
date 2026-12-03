@@ -1,0 +1,88 @@
+-- Indicador: Cruzamento MM9 x MM21 (Avalon Script)
+-- Compra: MM9 cruza PARA CIMA a MM21   seta verde
+-- Venda:  MM9 cruza PARA BAIXO a MM21  seta vermelha
+
+
+instrument{
+    name   = "MM9 x MM21 - Cruzamento",
+    icon   = 'indicators:MA',
+    overlay = true
+}
+
+
+-- =========================
+-- Entradas de usurio
+-- =========================
+input_group{
+    "Mdias Mveis",
+    corMM9  = input{ default = "yellow", type = input.color },
+    corMM21 = input{ default = "blue",   type = input.color },
+    largura = input{ default = 2,        type = input.line_width }
+}
+
+
+input_group{
+    "Sinais",
+    corCompra = input{ default = "green", type = input.color },
+    corVenda  = input{ default = "red",   type = input.color }
+}
+
+
+-- =========================
+-- Clculo das MMs
+-- =========================
+mm9  = sma(close, 9)
+mm21 = sma(close, 21)
+
+
+-- Plota as mdias no grfico
+plot(mm9,  "MM9",  corMM9,  largura)
+plot(mm21, "MM21", corMM21, largura)
+
+
+-- =========================
+-- Condies de compra/venda
+-- =========================
+-- Compra: MM9 cruza de baixo para cima a MM21
+condCompra = conditional(
+    mm9 > mm21 and mm9[1] <= mm21[1]
+)
+
+
+-- Venda: MM9 cruza de cima para baixo a MM21
+condVenda = conditional(
+    mm9 < mm21 and mm9[1] >= mm21[1]
+)
+
+
+-- =========================
+-- Desenho das setas
+-- =========================
+-- Seta de COMPRA (verde, abaixo do candle)
+plot_shape(
+    condCompra,
+    "Compra MM9 x MM21",
+    shape_style.triangleup,
+    shape_size.huge,
+    corCompra,
+    shape_location.belowbar,
+    0,
+    "COMPRA MM9 x MM21",
+    "YELLOW",
+    na_mode.continue
+)
+
+
+-- Seta de VENDA (vermelha, acima do candle)
+plot_shape(
+    condVenda,
+    "Venda MM9 x MM21",
+    shape_style.triangledown,
+    shape_size.huge,
+    corVenda,
+    shape_location.abovebar,
+    0,
+    "VENDA MM9 x MM21",
+    "YELLOW",
+    na_mode.continue
+)

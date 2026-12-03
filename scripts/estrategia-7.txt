@@ -1,0 +1,91 @@
+instrument {
+    name = "Z9 CRYPTOX",
+    icon = "jpg",
+    overlay = true
+}
+
+
+ema9 = ema(close, 9)
+ema21 = ema(close, 21)
+
+
+plot(ema9, "EMA 9", "#FFFFFF", 3)
+plot(ema21, "EMA 21", "#FFD700", 3)
+
+
+topo = highest(high, 10)
+fundo = lowest(low, 10)
+
+
+plot(topo, "TOPO", "#FFD700", 1)
+plot(fundo, "FUNDO", "#00BFFF", 1)
+
+
+alta = ema9 > ema21
+baixa = ema9 < ema21
+
+
+corpo = close - open
+if corpo < 0 then
+    corpo = corpo * -1
+end
+
+
+range = high - low
+vela_forte = corpo > range * 0.20
+
+
+-- ENTRADAS ANTECIPADAS
+call_pullback = alta and low <= ema9 and close > open and close > close[1]
+call_rompe = alta and close > high[1] and close > open
+call_suporte = low <= fundo and close > open and close > close[1]
+
+
+put_pullback = baixa and high >= ema9 and close < open and close < close[1]
+put_rompe = baixa and close < low[1] and close < open
+put_resistencia = high >= topo and close < open and close < close[1]
+
+
+call = call_pullback or call_rompe or call_suporte
+put = put_pullback or put_rompe or put_resistencia
+
+
+-- VELAS: NEON S NAS ENTRADAS, FRACAS NAS DEMAIS
+cor_vela = iff(
+    call,
+    "#00FF00",
+    iff(
+        put,
+        "#FF0000",
+        iff(close > open, "#0B6E2E", "#6E1010")
+    )
+)
+
+
+plot_candle(open, high, low, close, "VELAS", cor_vela)
+
+
+plot_shape(
+    call,
+    "CALL",
+    shape_style.triangleup,
+    shape_size.large,
+    "#00FF00",
+    shape_location.belowbar,
+    0,
+    "",
+    "#00FF00"
+)
+
+
+plot_shape(
+    put,
+    "PUT",
+    shape_style.triangledown,
+    shape_size.large,
+    "#FF0000",
+    shape_location.abovebar,
+    0,
+    "",
+    "#FF0000"
+)

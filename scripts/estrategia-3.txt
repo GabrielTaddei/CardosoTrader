@@ -1,0 +1,115 @@
+instrument { name = "BREAKOUT MM15 RANGE20", icon="", overlay = true }
+
+
+------------------------------------
+-- CONFIGURAO FIXA
+------------------------------------
+
+
+periodo_range = 20
+periodo_media = 15
+
+
+-- CORES FIXAS (SEM INPUT PARA AVALON ALTERAR)
+COR_NORMAL  = "#ffffff"   -- branco
+COR_COMPRA  = "#00ff00"   -- verde
+COR_VENDA   = "#ff69b4"   -- rosa
+
+
+SETA_COMPRA = "#00ff00"   -- VERDE
+SETA_VENDA  = "#ff0000"   -- VERMELHO
+
+
+------------------------------------
+-- VARIVEL INTERNA
+------------------------------------
+
+
+ultimo_tipo = ultimo_tipo or 0
+
+
+------------------------------------
+-- CLCULOS
+------------------------------------
+
+
+max20 = highest(high[1], periodo_range)
+min20 = lowest(low[1], periodo_range)
+MM15  = sma(close, periodo_media)
+
+
+breakout_compra = close > max20 and close > MM15
+breakout_venda  = close < min20 and close < MM15
+
+
+------------------------------------
+-- COR DOS CANDLES (OBRIGATRIA)
+------------------------------------
+
+
+local corpo = COR_NORMAL
+local pavio = COR_NORMAL
+local borda = COR_NORMAL
+
+
+if breakout_compra then
+    corpo = COR_COMPRA   -- verde
+    pavio = COR_COMPRA
+    borda = COR_COMPRA
+
+
+elseif breakout_venda then
+    corpo = COR_VENDA    -- rosa
+    pavio = COR_VENDA
+    borda = COR_VENDA
+end
+
+
+plot_candle(
+    open, high, low, close,
+    "CANDLES",
+    corpo, pavio, borda
+)
+
+
+------------------------------------
+-- SETAS (OBRIGATRIAS E FIXAS)
+------------------------------------
+
+
+-- COMPRA: seta verde
+if breakout_compra and ultimo_tipo ~= 1 then
+    plot_shape(
+        1,
+        "BUY",
+        shape_style.arrowup,
+        shape_size.huge,
+        SETA_COMPRA,
+        shape_location.belowbar
+    )
+    ultimo_tipo = 1
+end
+
+
+-- VENDA: seta vermelha
+if breakout_venda and ultimo_tipo ~= -1 then
+    plot_shape(
+        1,
+        "SELL",
+        shape_style.arrowdown,
+        shape_size.huge,
+        SETA_VENDA,
+        shape_location.abovebar
+    )
+    ultimo_tipo = -1
+end
+
+
+------------------------------------
+-- PLOTS AUXILIARES
+------------------------------------
+
+
+plot(max20, "Max 20", "#cccc00", 2)
+plot(min20, "Min 20", "#cc00cc", 2)
+plot(MM15,  "MM15",   "#ffffff", 2)

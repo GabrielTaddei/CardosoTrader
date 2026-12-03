@@ -1,0 +1,136 @@
+instrument{
+    name    = "MACD + MM50 (Visual Premium)",
+    icon    = 'indicators:MACD',
+    overlay = true
+}
+
+
+------------------------------------------------
+-- PARÂMETROS FIXOS
+------------------------------------------------
+mmPeriod   = 50
+macdFast   = 12
+macdSlow   = 26
+macdSignal = 9
+
+
+corMM50    = "yellow"   -- ❗ alterado
+espessuraMM50 = 4       -- ❗ aumentado
+
+
+corCompraSeta = "green"
+corVendaSeta  = "red"
+
+
+-- cores dos candles
+corAlta    = "green"     -- acima da MM50
+corBaixa   = "red"       -- abaixo da MM50
+corBuy     = "yellow"    -- candle sinal compra
+corSell    = "purple"    -- candle sinal venda
+
+
+------------------------------------------------
+-- VARIÁVEL PERSISTENTE
+------------------------------------------------
+ultimo = ultimo or 0   -- 1 buy / -1 sell / 0 nenhum
+
+
+------------------------------------------------
+-- MM50
+------------------------------------------------
+mm50 = sma(close, mmPeriod)
+plot(mm50, "MM50", corMM50, espessuraMM50)   -- atualizado
+
+
+------------------------------------------------
+-- MACD
+------------------------------------------------
+emaFast  = ema(close, macdFast)
+emaSlow  = ema(close, macdSlow)
+macdLine = emaFast - emaSlow
+signal   = ema(macdLine, macdSignal)
+
+
+------------------------------------------------
+-- CRUZAMENTO DO MACD
+------------------------------------------------
+cruzou_compra = (macdLine > signal) and (macdLine[1] <= signal[1])
+cruzou_venda  = (macdLine < signal) and (macdLine[1] >= signal[1])
+
+
+------------------------------------------------
+-- CONFIRMAÇÃO
+------------------------------------------------
+confirmado_compra = cruzou_compra and close > mm50
+confirmado_venda  = cruzou_venda  and close < mm50
+
+
+------------------------------------------------
+-- FILTRO PARA NÃO REPETIR
+------------------------------------------------
+sinal_compra = confirmado_compra and ultimo ~= 1
+sinal_venda  = confirmado_venda  and ultimo ~= -1
+
+
+------------------------------------------------
+-- COR DO CANDLE
+------------------------------------------------
+local corCandle = corAlta
+
+
+if close < mm50 then
+    corCandle = corBaixa
+end
+
+
+if sinal_compra then
+    corCandle = corBuy
+elseif sinal_venda then
+    corCandle = corSell
+end
+
+
+------------------------------------------------
+-- CANDLES COLORIDOS
+------------------------------------------------
+plot_candle(
+    open, high, low, close,
+    "CANDLES",
+    corCandle,
+    corCandle,
+    corCandle
+)
+
+
+------------------------------------------------
+-- ATUALIZA ÚLTIMO SINAL
+------------------------------------------------
+if sinal_compra then ultimo = 1 end
+if sinal_venda  then ultimo = -1 end
+
+
+------------------------------------------------
+-- SETAS
+------------------------------------------------
+if sinal_compra then
+    plot_shape(
+        1,
+        "BUY",
+        shape_style.arrowup,
+        shape_size.huge,
+        corCompraSeta,
+        shape_location.belowbar
+    )
+end
+
+
+if sinal_venda then
+    plot_shape(
+        1,
+        "SELL",
+        shape_style.arrowdown,
+        shape_size.huge,
+        corVendaSeta,
+        shape_location.abovebar
+    )
+end

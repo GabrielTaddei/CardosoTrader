@@ -1,0 +1,119 @@
+instrument{
+    name    = "Avalon Box Breakout",
+    icon    = "indicators:box",
+    overlay = true
+}
+
+
+--------------------------------------------------
+-- PARÂMETROS
+--------------------------------------------------
+input_group{
+    "Parâmetros",
+    periodoBox = input{ default = 20, type = input.integer }
+}
+
+
+input_group{
+    "Cores",
+    corTopo    = input{ default = "yellow", type = input.color },
+    corFundo   = input{ default = "yellow", type = input.color },
+    corDentro  = input{ default = "yellow", type = input.color },
+    corAcima   = input{ default = "green",  type = input.color },
+    corAbaixo  = input{ default = "red",    type = input.color },
+    corBuy     = input{ default = "lime",   type = input.color },
+    corSell    = input{ default = "purple", type = input.color },
+    largura    = input{ default = 2,        type = input.line_width }
+}
+
+
+--------------------------------------------------
+-- VARIÁVEL PERSISTENTE (DIREÇÃO DO ÚLTIMO SINAL)
+--------------------------------------------------
+ultimo = ultimo or 0      -- 1 = buy / -1 = sell / 0 = nenhum
+
+
+--------------------------------------------------
+-- CAIXA TIPO DONCHIAN (ESTILO DARVAS)
+-- usa os ÚLTIMOS N candles, começando em [1]
+--------------------------------------------------
+topoBox  = highest(high[1], periodoBox)
+fundoBox = lowest(low[1],  periodoBox)
+
+
+-- plota “caixa”
+plot(topoBox,  "Box Top", corTopo,  largura)
+plot(fundoBox, "Box Bot", corFundo, largura)
+
+
+--------------------------------------------------
+-- ROMPIMENTOS
+--------------------------------------------------
+rompeuCima  = close > topoBox  and close[1] <= topoBox
+rompeuBaixo = close < fundoBox and close[1] >= fundoBox
+
+
+--------------------------------------------------
+-- FILTRO: NÃO REPETIR SINAL
+--------------------------------------------------
+sinalCompra = rompeuCima  and ultimo ~= 1
+sinalVenda  = rompeuBaixo and ultimo ~= -1
+
+
+--------------------------------------------------
+-- COR DOS CANDLES
+--------------------------------------------------
+local corCandle = corDentro   -- dentro da caixa
+
+
+if close > topoBox then
+    corCandle = corAcima
+elseif close < fundoBox then
+    corCandle = corAbaixo
+end
+
+
+-- sobrescreve se for candle de sinal
+if sinalCompra then
+    corCandle = corBuy
+elseif sinalVenda then
+    corCandle = corSell
+end
+
+
+plot_candle(
+    open, high, low, close,
+    "CANDLES",
+    corCandle,
+    corCandle,
+    corCandle
+)
+
+
+--------------------------------------------------
+-- SETAS DE SINAL E ATUALIZA “ULTIMO”
+--------------------------------------------------
+if sinalCompra then
+    plot_shape(
+        1,
+        "BUY",
+        shape_style.arrowup,
+        shape_size.huge,
+        "green",
+        shape_location.belowbar
+    )
+    ultimo = 1
+end
+
+
+if sinalVenda then
+    plot_shape(
+        1,
+        "SELL",
+        shape_style.arrowdown,
+        shape_size.huge,
+        "red",
+        shape_location.abovebar
+    )
+    ultimo = -1
+end

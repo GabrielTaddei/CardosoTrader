@@ -1,0 +1,132 @@
+instrument { name = "MAKAROV FINAL CLEAN", icon="jpg", overlay = true }
+
+
+-- 1. CONFIGURACOES --
+
+
+input_group {
+    "FILTRO DE TENDENCIA", 
+    periodo_tendencia = input {default = "100", type = input.string, title = "Media Movel (EMA)"},
+    cor_tendencia = input { default = "#ffffff", type = input.color, title = "Cor da Linha (Tendencia)" }
+}
+
+
+input_group {
+    "SINAIS (SETAS)", 
+    arrow_call_color = input { default="#0bd104", type = input.color, title = "Cor Seta COMPRA" },
+    arrow_put_color = input { default="#f70202", type = input.color, title = "Cor Seta VENDA" }
+}
+
+
+input_group {
+    "ZONAS M15 (LINHAS)",
+    nivel_m15_color = input { default = "#ffd700", type = input.color, title = "Cor M15 (Gold)" },
+    nivel_width = input { default = 3, type = input.line_width }
+}
+
+
+input_group {
+    "VISUAL CANDLES",
+    candle_alta = input { default = "#0bd104",type = input.color, title = "Candle Alta" },
+    candle_baixa = input { default = "#f70202",  type = input.color, title = "Candle Baixa" },
+}
+
+
+-- 2. CALCULOS M1 --
+
+
+-- Filtro de Tendencia (EMA)
+EMA_MACRO = ema(close, periodo_tendencia) 
+
+
+-- Coloracao Candles
+E_ALTA    = (close > close[1])
+E_BAIXA   = (close < close[1])
+
+
+sec = security (current_ticker_id, "1m")
+if sec then
+    local cor_barra
+    if (E_ALTA) then
+        cor_barra = candle_alta
+    elseif (E_BAIXA) then
+        cor_barra = candle_baixa
+    else
+        cor_barra = input.color("#cccccc")
+    end
+    plot_candle (open, high, low, close, "Makarov", cor_barra)
+    
+    -- Plota a linha de tendencia usando a cor do input
+    plot(EMA_MACRO, "Tendencia", cor_tendencia, 2)
+end
+
+
+-- 3. SISTEMA S/R M15 + PROTECAO DE TENDENCIA --
+
+
+local function buscar_m15(candle)
+    topo_m15 = candle.high 
+    fundo_m15 = candle.low 
+end
+
+
+local methods = { buscar_m15 }
+local resolution = "15m" 
+dados_m15 = security (current_ticker_id, resolution)
+
+
+if dados_m15 then
+   local processar = methods [1]
+   processar (dados_m15)
+
+
+   -- Plota as linhas de M15
+   plot (topo_m15,  "RESISTENCIA M15", nivel_m15_color, nivel_width, 0, style.levels, na_mode.continue)
+   plot (fundo_m15, "SUPORTE M15",     nivel_m15_color, nivel_width, 0, style.levels, na_mode.continue) 
+
+
+   -- 4. LOGICA DE PROTECAO (GUARD) --
+   
+   -- Verifica a inclinacao da Media
+   local media_subindo = (EMA_MACRO > EMA_MACRO[1])
+   local media_descendo = (EMA_MACRO < EMA_MACRO[1])
+
+
+   -- Logica de Tendencia Rigida
+   -- Compra: Preco acima da media E media subindo
+   local tendencia_compra = (close > EMA_MACRO) and media_subindo
+   -- Venda: Preco abaixo da media E media descendo
+   local tendencia_venda  = (close < EMA_MACRO) and media_descendo
+
+
+   -- GATILHO DE COMPRA
+   if (low <= fundo_m15) and (close > open) and tendencia_compra then
+        plot_shape(1,
+            'MAKAROV_BUY',
+            shape_style.arrowup,
+            shape_size.huge,
+            arrow_call_color,
+            shape_location.belowbar,
+            0,
+            "COMPRA",
+            arrow_call_color
+        )
+   end
+
+
+   -- GATILHO DE VENDA
+   if (high >= topo_m15) and (close < open) and tendencia_venda then
+        plot_shape(1,
+            'MAKAROV_SELL',
+            shape_style.arrowdown,
+            shape_size.huge,
+            arrow_put_color,
+            shape_location.abovebar,
+            0,
+            "VENDA",
+            arrow_put_color
+        )
+   end
+
+
+end
